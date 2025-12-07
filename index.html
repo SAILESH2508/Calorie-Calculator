@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calorie Calculator</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent pt-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">Calorie<span class="text-gradient">Calc</span></a>
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3" id="userNameDisplay"></span>
+                <button class="btn btn-sm btn-secondary" onclick="Auth.logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5 flex-grow-1 d-flex align-items-center">
+        <div class="row w-100 justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card">
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold mb-3">Calculate Your <span class="text-gradient">Potential</span>
+                        </h1>
+                        <p class="lead text-white-50">Discover your daily caloric needs and macronutrient breakdown.</p>
+                    </div>
+
+                    <form id="calorieForm">
+                        <div class="row g-4">
+                            <!-- Gender -->
+                            <div class="col-md-6">
+                                <label class="form-label">Gender</label>
+                                <div class="d-flex gap-3">
+                                    <div class="form-check flex-fill p-0">
+                                        <input type="radio" class="btn-check" name="gender" id="male" value="male"
+                                            checked>
+                                        <label class="btn btn-secondary w-100" for="male">Male</label>
+                                    </div>
+                                    <div class="form-check flex-fill p-0">
+                                        <input type="radio" class="btn-check" name="gender" id="female" value="female">
+                                        <label class="btn btn-secondary w-100" for="female">Female</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Age -->
+                            <div class="col-md-6">
+                                <label for="age" class="form-label">Age (years)</label>
+                                <input type="number" class="form-control" id="age" required min="15" max="100"
+                                    value="25">
+                            </div>
+
+                            <!-- Height -->
+                            <div class="col-md-6">
+                                <label for="height" class="form-label">Height (cm)</label>
+                                <input type="number" class="form-control" id="height" required min="100" max="250"
+                                    value="175">
+                            </div>
+
+                            <!-- Weight -->
+                            <div class="col-md-6">
+                                <label for="weight" class="form-label">Weight (kg)</label>
+                                <input type="number" class="form-control" id="weight" required min="30" max="300"
+                                    value="70">
+                            </div>
+
+                            <!-- Activity Level -->
+                            <div class="col-12">
+                                <label for="activity" class="form-label">Activity Level</label>
+                                <select class="form-select" id="activity">
+                                    <option value="1.2">Sedentary (little or no exercise)</option>
+                                    <option value="1.375">Lightly active (light exercise 1-3 days/week)</option>
+                                    <option value="1.55" selected>Moderately active (moderate exercise 3-5 days/week)
+                                    </option>
+                                    <option value="1.725">Very active (hard exercise 6-7 days/week)</option>
+                                    <option value="1.9">Extra active (very hard exercise & physical job)</option>
+                                </select>
+                            </div>
+
+                            <!-- Goal -->
+                            <div class="col-12">
+                                <label for="goal" class="form-label">Goal</label>
+                                <select class="form-select" id="goal">
+                                    <option value="lose">Lose Weight (-500 kcal)</option>
+                                    <option value="maintain" selected>Maintain Weight</option>
+                                    <option value="gain">Gain Muscle (+500 kcal)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary w-100 py-3 fs-5">Calculate Results</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Results Section (Hidden by default) -->
+                    <div id="results" class="mt-5 pt-4 border-top border-light d-none">
+                        <h3 class="text-center mb-4">Your Daily Results</h3>
+
+                        <div class="row g-4 text-center">
+                            <!-- BMR -->
+                            <div class="col-md-4">
+                                <div class="p-3 rounded bg-white bg-opacity-10 h-100">
+                                    <div class="text-white-50 small mb-1">BMR</div>
+                                    <div class="h2 fw-bold mb-0" id="bmrValue">0</div>
+                                    <div class="small">kcal/day</div>
+                                </div>
+                            </div>
+                            <!-- TDEE -->
+                            <div class="col-md-4">
+                                <div class="p-3 rounded bg-white bg-opacity-10 h-100 border border-primary">
+                                    <div class="text-primary small mb-1 fw-bold">Daily Needs (TDEE)</div>
+                                    <div class="h2 fw-bold mb-0 text-gradient" id="tdeeValue">0</div>
+                                    <div class="small">kcal/day</div>
+                                </div>
+                            </div>
+                            <!-- Target -->
+                            <div class="col-md-4">
+                                <div class="p-3 rounded bg-white bg-opacity-10 h-100">
+                                    <div class="text-white-50 small mb-1">Target</div>
+                                    <div class="h2 fw-bold mb-0" id="targetValue">0</div>
+                                    <div class="small">kcal/day</div>
+                                </div>
+                            </div>
+                            <!-- Water Intake -->
+                            <div class="col-md-6">
+                                <div class="p-3 rounded bg-white bg-opacity-10 h-100">
+                                    <div class="text-info small mb-1">Water Intake</div>
+                                    <div class="h3 fw-bold mb-0" id="waterValue">0</div>
+                                    <div class="small">liters/day</div>
+                                </div>
+                            </div>
+                            <!-- Ideal Weight -->
+                            <!-- Ideal Weight -->
+                            <div class="col-md-6">
+                                <div class="p-3 rounded bg-white bg-opacity-10 h-100">
+                                    <div class="text-success small mb-1">Ideal Weight</div>
+                                    <div class="h3 fw-bold mb-0" id="idealWeightValue">0</div>
+                                    <div class="small">kg</div>
+                                </div>
+                            </div>
+                            <!-- BMI -->
+                            <div class="col-12">
+                                <div
+                                    class="p-3 rounded bg-white bg-opacity-10 h-100 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="text-white-50 small mb-1">BMI Score</div>
+                                        <div class="h3 fw-bold mb-0" id="bmiValue">0.0</div>
+                                    </div>
+                                    <span class="badge bg-secondary fs-6" id="bmiStatus">Unknown</span>
+                                </div>
+                            </div>
+
+                            <!-- Macros -->
+                            <div class="mt-4">
+                                <h5 class="mb-3">Recommended Macros</h5>
+                                <div class="d-flex justify-content-center mb-3">
+                                    <div style="width: 200px; height: 200px;">
+                                        <canvas id="macroChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="progress" style="height: 25px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: 40%"
+                                        id="carbsBar">
+                                        Carbs</div>
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 30%"
+                                        id="proteinBar">Protein</div>
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 30%"
+                                        id="fatBar">
+                                        Fat</div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-2 small text-white-50">
+                                    <span id="carbsValue">Carbs: 0g</span>
+                                    <span id="proteinValue">Protein: 0g</span>
+                                    <span id="fatValue">Fat: 0g</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Meal Suggestions -->
+                    <div id="mealPlanSection" class="mt-5 pt-4 border-top border-light d-none">
+                        <h4 class="mb-4 text-center">Suggested Meal Plan</h4>
+                        <div class="row g-4" id="mealList">
+                            <!-- Meals inserted via JS -->
+                        </div>
+                        <div class="text-center mt-4">
+                            <button class="btn btn-outline-light" onclick="downloadPDF()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-download me-2" viewBox="0 0 16 16">
+                                    <path
+                                        d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
+                                    <path
+                                        d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z" />
+                                </svg>
+                                Download Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- History Section -->
+                    <div class="mt-5 pt-4 border-top border-light">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="mb-0">History</h3>
+                            <button class="btn btn-sm btn-outline-danger" onclick="clearHistory()">Clear</button>
+                        </div>
+                        <div id="historyList"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Auth Check
+        Auth.requireAuth();
+
+        // Display User Name
+        const user = Auth.getUser();
+        if (user) {
+            document.getElementById('userNameDisplay').textContent = `Hi, ${user.name}`;
+        }
+    </script>
+</body>
+
+</html>
